@@ -1,14 +1,16 @@
 const express = require("express");
-const { getAllUsers } = require("../controllers/userControllers");
+const {
+  getAllUsers,
+  createUser,
+  getUser,
+  updateUser,
+} = require("../controllers/userControllers");
+
 const router = express.Router();
 
 router.get("/", getAllUsers);
-
-router.post("/", (req, res) => {
-  res.json({
-    message: "user Received",
-    data: req.body,
-  });
-});
+router.post("/", createUser);
+router.get("/:id", getUser);
+router.patch("/:id", updateUser);
 
 module.exports = router;

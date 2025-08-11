@@ -2,47 +2,56 @@ let books = [
   { id: 1, title: "Book One", author: "Author One" },
   { id: 2, title: "Book Two", author: "Author Two" },
 ];
+
+const nextId = (arr) =>
+  arr.length ? Math.max(...arr.map((x) => x.id)) + 1 : 1;
+
 exports.createBook = (req, res) => {
   const { title, author } = req.body;
   if (!title || !author) {
-    return res.status(400).json({ error: "Title and Author is Required" });
+    return res.status(400).json({ error: "Title and author are required" });
   }
-
-  const newBook = { id: books.length + 1, title: title, author: author };
+  const newBook = { id: nextId(books), title, author };
   books.push(newBook);
-  res.status(201).json({ message: "Data Added Successfully", data: newBook });
+  return res
+    .status(201)
+    .json({ message: "Data added successfully", data: newBook });
 };
 
 exports.getAllBooks = (req, res) => {
   if (books.length === 0) {
-    res.status(200).json({ message: "Library is Empty", data: [] });
+    return res.status(200).json({ message: "Library is empty", data: [] });
   }
-  res.status(200).json(books);
+  return res.status(200).json(books);
 };
 
 exports.getBook = (req, res) => {
-  const book = books.find((b) => b.id === parseInt(req.params.id));
-
+  const id = parseInt(req.params.id, 10);
+  const book = books.find((b) => b.id === id);
   if (!book) {
-    return res.status(404).json({ error: "Book not Found" });
+    return res.status(404).json({ error: "Book not found" });
   }
-
-  res.status(200).json(book);
+  return res.status(200).json(book);
 };
 
 exports.updateBook = (req, res) => {
-  const book = books.find((b) => b.id === parseInt(req.params.id));
+  const id = parseInt(req.params.id, 10);
+  const book = books.find((b) => b.id === id);
   if (!book) {
-    return res.status(404).json({ error: "Book not Found" });
+    return res.status(404).json({ error: "Book not found" });
   }
-
   const { title, author } = req.body;
-  book.title = title || book.title;
-  book.author = author || book.author;
-  res.status(200).json(book);
+  book.title = title ?? book.title;
+  book.author = author ?? book.author;
+  return res.status(200).json(book);
 };
 
 exports.deleteBook = (req, res) => {
-  books = books.filter((b) => b.id === parseInt(req.params.id));
-  res.json({ message: "Book deleted Succesfully" });
+  const id = parseInt(req.params.id, 10);
+  const exists = books.some((b) => b.id === id);
+  if (!exists) {
+    return res.status(404).json({ error: "Book not found" });
+  }
+  books = books.filter((b) => b.id !== id);
+  return res.status(200).json({ message: "Book deleted successfully" });
 };
